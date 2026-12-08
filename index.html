@@ -894,16 +894,18 @@
 
   // counters
   const cio = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
+    if (!e.isIntersecting) {
+      cancelAnimationFrame(e.target.raf); e.target.textContent = '0'; delete e.target.dataset.done; return;
+    }
+    if (e.intersectionRatio < 0.5 || e.target.dataset.done) return;
     const el = e.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0);
     const fmt = v => { const t = v.toFixed(dec); return document.documentElement.lang === 'en' ? t : t.replace('.', ','); };
     if (reduce) { el.textContent = fmt(end); el.dataset.done = 1; } else {
       const t0 = performance.now(), dur = 1400;
-      const step = t => { const p = Math.min((t - t0) / dur, 1); el.textContent = fmt(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); else el.dataset.done = 1; };
-      requestAnimationFrame(step);
+      const step = t => { const p = Math.min((t - t0) / dur, 1); el.textContent = fmt(end * (1 - Math.pow(1 - p, 3))); if (p < 1) el.raf = requestAnimationFrame(step); else el.dataset.done = 1; };
+      el.raf = requestAnimationFrame(step);
     }
-    cio.unobserve(el);
-  }), { threshold: 0.5 });
+  }), { threshold: [0, 0.5] });
   document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
 
   // skill slider: geser 1 card per klik
@@ -914,8 +916,19 @@
     sPrev.disabled = track.scrollLeft <= 2;
     sNext.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
   };
-  sPrev.addEventListener('click', () => track.scrollBy({ left: -step() }));
-  sNext.addEventListener('click', () => track.scrollBy({ left: step() }));
+  // card yang baru masuk muncul dengan animasi setiap digeser
+  const slide = dir => {
+    const cards = [...track.querySelectorAll('.skill')];
+    const first = Math.round(track.scrollLeft / step());
+    const shown = Math.round((track.clientWidth + 22) / step());
+    const card = cards[dir > 0 ? first + shown : first - 1];
+    track.scrollBy({ left: dir * step() });
+    if (card && !reduce) card.animate(
+      [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 700, delay: 150, easing: 'ease', fill: 'backwards' });
+  };
+  sPrev.addEventListener('click', () => slide(-1));
+  sNext.addEventListener('click', () => slide(1));
   track.addEventListener('scroll', syncNav, { passive: true });
   window.addEventListener('resize', syncNav);
   syncNav();
