@@ -840,6 +840,11 @@
     attrEls.forEach(([el, a, orig]) => el.setAttribute(a, en ? EN[orig] : orig));
     document.querySelectorAll('[data-count][data-done]').forEach(el => { el.textContent = fmtNum(el); });
     document.querySelectorAll('.lang button').forEach(b => { const on = b.dataset.lang === lang; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    // PPT yang diunduh mengikuti bahasa
+    document.querySelectorAll('a[download]').forEach(a => {
+      a.setAttribute('href', 'Portofolio%20Syafiqka%20Emalinda%20-%20Business%20Intelligence' + (en ? '%20(EN)' : '') + '.pptx');
+      a.setAttribute('download', 'Portofolio_Syafiqka_Emalinda' + (en ? '_EN' : '') + '.pptx');
+    });
     try { localStorage.setItem('lang', lang); } catch (e) {}
   };
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
