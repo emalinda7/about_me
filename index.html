@@ -104,24 +104,12 @@
   .slide.active .content > *:nth-child(2) { transition-delay: .15s; }
   .slide.active .content > *:nth-child(3) { transition-delay: .3s; }
   .slide.active .content > *:nth-child(4) { transition-delay: .45s; }
-  .dots { position: absolute; z-index: 5; bottom: 92px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+  .dots { position: absolute; z-index: 5; bottom: 36px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
   .dots button { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: transparent; cursor: pointer; transition: background .2s, width .2s; }
   .dots button.active { background: var(--caramel); border-color: var(--caramel); width: 30px; border-radius: 6px; }
   .arrow { position: absolute; z-index: 5; top: 45%; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .2s; }
   .arrow:hover { background: var(--caramel); }
   .arrow.prev { left: 20px; } .arrow.next { right: 20px; }
-
-  /* ---------- feature strip ---------- */
-  .features { position: relative; z-index: 10; margin-top: -64px; }
-  .features .grid { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; box-shadow: var(--shadow); border-radius: 6px; overflow: hidden; }
-  .feature { display: flex; gap: 16px; padding: 30px 26px; border-right: 1px solid var(--line); transition: background .25s; }
-  .feature:last-child { border-right: 0; }
-  .feature:hover { background: var(--sand); }
-  .feature .ico { width: 50px; height: 50px; border-radius: 50%; background: var(--sand); color: var(--brown-700); display: grid; place-items: center; flex: none; transition: background .25s, color .25s; }
-  .feature:hover .ico { background: var(--caramel); color: #fff; }
-  .feature .ico svg { width: 24px; height: 24px; }
-  .feature h3 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
-  .feature p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
 
   /* ---------- about ---------- */
   .about .grid { display: grid; grid-template-columns: 420px 1fr; gap: 64px; align-items: center; }
@@ -142,8 +130,13 @@
 
   /* ---------- skills ---------- */
   .skills { background: var(--cream); }
-  .skills .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-  .skill { background: #fff; border-radius: 6px; padding: 30px 26px; box-shadow: var(--shadow); border-top: 3px solid transparent; transition: border-color .25s, transform .25s; }
+  .skill-slider { display: flex; align-items: center; gap: 10px; }
+  .skill-track { flex: 1; min-width: 0; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 8px 2px 30px; scrollbar-width: none; }
+  .skill-track::-webkit-scrollbar { display: none; }
+  .skill-nav { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--brown-700); background: #fff; color: var(--brown-700); display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s, opacity .2s; }
+  .skill-nav:hover:not(:disabled) { background: var(--brown-700); color: #fff; }
+  .skill-nav:disabled { opacity: .3; cursor: default; }
+  .skill { flex: 0 0 calc((100% - 66px) / 4); scroll-snap-align: start; background: #fff; border-radius: 6px; padding: 30px 26px; box-shadow: var(--shadow); border-top: 3px solid transparent; transition: border-color .25s, transform .25s; }
   .skill:hover { border-top-color: var(--caramel); transform: translateY(-4px); }
   .skill .ico { width: 54px; height: 54px; border-radius: 6px; background: var(--sand); color: var(--brown-700); display: grid; place-items: center; margin-bottom: 18px; }
   .skill .ico svg { width: 26px; height: 26px; }
@@ -297,10 +290,7 @@
   /* ---------- responsive ---------- */
   @media (max-width: 1080px) {
     .nav a { padding: 8px 8px; font-size: 13.5px; }
-    .skills .grid { grid-template-columns: repeat(2, 1fr); }
-    .features .grid { grid-template-columns: repeat(2, 1fr); }
-    .feature:nth-child(2) { border-right: 0; }
-    .feature:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .skill { flex-basis: calc((100% - 22px) / 2); }
   }
   @media (max-width: 900px) {
     .topbar .info .hide-sm { display: none; }
@@ -330,13 +320,14 @@
     section { padding: 72px 0; }
   }
   @media (max-width: 560px) {
+    .skill { flex-basis: 100%; }
+    .skill-slider { gap: 6px; }
+    .skill-nav { width: 34px; height: 34px; }
     .lang { margin-left: 0; }
     .tool { padding: 10px 16px 10px 12px; }
     .tool img { width: 32px; height: 32px; }
     .topbar .info { display: none; }
     .topbar .container { justify-content: flex-end; }
-    .features .grid, .skills .grid { grid-template-columns: 1fr; }
-    .feature { border-right: 0; border-bottom: 1px solid var(--line); }
     .job { grid-template-columns: 1fr; }
     .job .date { flex-direction: row; gap: 10px; padding: 14px; }
     .job .date span { margin-top: 0; }
@@ -421,30 +412,6 @@
   <div class="dots"><button class="active" aria-label="Slide 1"></button><button aria-label="Slide 2"></button></div>
 </div>
 
-<!-- ============ FEATURE STRIP ============ -->
-<div class="features">
-  <div class="container">
-    <div class="grid">
-      <a class="feature" href="#pengalaman">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg></span>
-        <span><h3>Analisis Sistem</h3><p>Kebutuhan, UML, DFD, flowchart</p></span>
-      </a>
-      <a class="feature" href="#pengalaman">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
-        <span><h3>Desain Basis Data</h3><p>ERD dan relasi tabel</p></span>
-      </a>
-      <a class="feature" href="#proyek">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></span>
-        <span><h3>Business Intelligence</h3><p>Power BI, Power Query, DAX</p></span>
-      </a>
-      <a class="feature" href="#proyek">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
-        <span><h3>Data &amp; Prediksi</h3><p>Python, SQL, model deret waktu</p></span>
-      </a>
-    </div>
-  </div>
-</div>
-
 <!-- ============ ABOUT ============ -->
 <section class="about" id="tentang">
   <div class="container grid">
@@ -484,12 +451,20 @@
       <h2 class="title">Kemampuan teknis</h2>
       <div class="title-line"></div>
     </div>
-    <div class="grid">
+    <div class="skill-slider">
+    <button type="button" class="skill-nav prev" aria-label="Keahlian sebelumnya"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="skill-track">
       <div class="skill reveal">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
         <h3>Analisis Sistem &amp; Bisnis</h3>
         <p>Analisis kebutuhan, perancangan basis data, dan dokumentasi alur sistem.</p>
         <div class="tags"><span class="tag">ERD</span><span class="tag">DFD</span><span class="tag">UML</span><span class="tag">Flowchart</span><span class="tag">Figma</span></div>
+      </div>
+      <div class="skill reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
+        <h3>Desain Basis Data</h3>
+        <p>Merancang struktur tabel dan relasi antar data.</p>
+        <div class="tags"><span class="tag">ERD</span><span class="tag">Relasi tabel</span><span class="tag">MySQL</span></div>
       </div>
       <div class="skill reveal">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/></svg></div>
@@ -509,6 +484,8 @@
         <p>Scraping komentar YouTube dan labeling sentimen 200 ulasan aplikasi.</p>
         <div class="tags"><span class="tag">Web scraping</span><span class="tag">Lexicon</span><span class="tag">LLM labeling</span></div>
       </div>
+    </div>
+    <button type="button" class="skill-nav next" aria-label="Keahlian berikutnya"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </div>
 </section>
@@ -784,6 +761,9 @@
     "Lihat Pengalaman":"View Experience",
     "IPK":"GPA","Pengalaman kerja":"Work experience","Proyek data unggulan":"Featured data projects","Publikasi jurnal":"Journal publication",
     "Kemampuan teknis":"Technical skills",
+    "Merancang struktur tabel dan relasi antar data.":"Designing table structures and data relationships.",
+    "Relasi tabel":"Table relationships",
+    "Keahlian sebelumnya":"Previous skill","Keahlian berikutnya":"Next skill",
     "Analisis Sistem & Bisnis":"System & Business Analysis","Analisis kebutuhan, perancangan basis data, dan dokumentasi alur sistem.":"Requirements analysis, database design and system flow documentation.",
     "Membersihkan data, menyusun measure, dan membangun dashboard interaktif.":"Cleaning data, writing measures and building interactive dashboards.",
     "Pengolahan Data":"Data Processing","Preprocessing, analisis, dan model prediksi deret waktu.":"Preprocessing, analysis and time series forecasting models.",
@@ -920,6 +900,20 @@
     cio.unobserve(el);
   }), { threshold: 0.5 });
   document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+
+  // skill slider: geser 1 card per klik
+  const track = document.querySelector('.skill-track');
+  const sPrev = document.querySelector('.skill-nav.prev'), sNext = document.querySelector('.skill-nav.next');
+  const step = () => track.querySelector('.skill').offsetWidth + 22;
+  const syncNav = () => {
+    sPrev.disabled = track.scrollLeft <= 2;
+    sNext.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+  };
+  sPrev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+  sNext.addEventListener('click', () => track.scrollBy({ left: step() }));
+  track.addEventListener('scroll', syncNav, { passive: true });
+  window.addEventListener('resize', syncNav);
+  syncNav();
 
   // tabs
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
